@@ -139,6 +139,16 @@ public struct OverlayTopicBroadcaster: Sendable {
         )
     }
 
+    /// Whether some SHIP host advertises one of the topics, read exactly as a
+    /// broadcast reads it, with nothing submitted. A caller that must pay for
+    /// the transaction (a wallet action) can ask first, so it never spends on
+    /// one that ``broadcastDetailed(_:offChainValues:)`` would refuse with
+    /// ``OverlayPolicyError/noInterestedHosts``. Throws when discovery fails.
+    public func hasInterestedHosts() async throws -> Bool {
+        try Task.checkCancellation()
+        return try await !interestedHosts().hosts.isEmpty
+    }
+
     /// Broadcasts and reports each host's outcome. Throws only before any
     /// submission (invalid input, discovery failure, no interested host) or on
     /// cancellation; requirement failures are in ``OverlayBroadcastReport/failure``.
