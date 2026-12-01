@@ -169,6 +169,46 @@ struct OverlayPolicyTests {
         #expect(await facilitator.submissionCount() == 2)
     }
 
+    @Test("topic broadcaster says whether a verified SHIP host takes its topics, submitting nothing")
+    func interestedHostsPreflight() async throws {
+        let topic = try OverlayTopic(rawValue: "tm_records")
+        let host = try OverlayHost(rawValue: "https://host.example")
+        let limits = try beefLimits()
+        let facilitator = OverlayTopicMock(steaks: [:])
+
+        let interested = try OverlayTopicBroadcaster(
+            topics: [topic],
+            facilitator: facilitator,
+            resolver: OverlayResolverMock(answer: try LookupAnswer(outputList: [
+                advertisementItem(
+                    protocolText: "SHIP",
+                    host: host.rawValue,
+                    subject: topic.rawValue,
+                    keyByte: 7
+                )
+            ])),
+            beefLimits: limits
+        )
+        #expect(try await interested.hasInterestedHosts())
+
+        // A SHIP advertisement for another topic is no host for this one.
+        let elsewhere = try OverlayTopicBroadcaster(
+            topics: [topic],
+            facilitator: facilitator,
+            resolver: OverlayResolverMock(answer: try LookupAnswer(outputList: [
+                advertisementItem(
+                    protocolText: "SHIP",
+                    host: host.rawValue,
+                    subject: "tm_other",
+                    keyByte: 8
+                )
+            ])),
+            beefLimits: limits
+        )
+        #expect(try await elsewhere.hasInterestedHosts() == false)
+        #expect(await facilitator.submissionCount() == 0)
+    }
+
     @Test("acknowledgment failure and submission failure are distinct")
     func acknowledgmentAndUncertainty() async throws {
         let topic = try OverlayTopic(rawValue: "tm_records")
