@@ -74,8 +74,9 @@ public struct Script: Hashable, Sendable {
             throw ScriptError.invalidMaximumPushDataByteCount(maximumPushDataByteCount)
         }
 
+        // Not reserved: a script's byte count is an upper bound on its operations, and for a
+        // large inscription (a few big pushes) reserving that many would claim gigabytes.
         var result: [ScriptOperation] = []
-        result.reserveCapacity(storage.count)
         var offset = 0
         var conditionalDepth = 0
         var lenient = false
