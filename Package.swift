@@ -64,7 +64,6 @@ let package = Package(
         .target(
             name: "BSVBigNum",
             dependencies: [
-                "BSVCore",
                 .product(name: "BigInt", package: "BigInt"),
             ]
         ),
@@ -72,7 +71,6 @@ let package = Package(
             name: "BSVCrypto",
             dependencies: [
                 "BSVCore",
-                "BSVBigNum",
                 .product(name: "Crypto", package: "swift-crypto"),
                 .product(name: "CryptoExtras", package: "swift-crypto"),
             ]
