@@ -16,8 +16,8 @@ platform integer width, implicit string conversion, or Foundation serialization.
 ## Proposed target graph
 
 ```text
-BSVBigNum      -> BSVCore
-BSVCrypto      -> BSVCore, BSVBigNum
+BSVBigNum      -> (BigInt only)
+BSVCrypto      -> BSVCore
 BSVKeys        -> BSVCore, BSVBigNum, BSVCrypto
 BSVMessage     -> BSVCore, BSVCrypto, BSVKeys
 BSVScript      -> BSVCore, BSVBigNum, BSVCrypto, BSVKeys
